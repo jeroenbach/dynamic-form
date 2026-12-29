@@ -57,11 +57,11 @@ A radio button group driven by the same root `options` property `select` reads. 
 
 ## `checkbox`
 
-A toggle switch storing `boolean | undefined`. By default an off toggle stores `false`; set the grouped property `checkbox: { falseAsUndefined: true }` to store `undefined` instead, which keeps an untouched optional toggle out of the submitted values.
+A toggle switch storing `boolean | undefined`. Clicking the label toggles it, just like clicking the switch itself. By default an off toggle stores `false`; set the per-type property `falseAsUndefined: true` to store `undefined` instead, which keeps an untouched optional toggle out of the submitted values.
 
 ## `password`
 
-A password input with a show/hide visibility toggle. The grouped `password` property adds an optional strength bar and translates the toggle's accessible names; see [`password`](/reference/starter-field-properties#password).
+A password input with a show/hide visibility toggle. The per-type `showStrengthBar` property adds an optional strength bar; see [`showStrengthBar`](/reference/starter-field-properties#showstrengthbar).
 
 ## `textarea`
 
@@ -71,14 +71,16 @@ A multi-line text input that grows with its content between a minimum height and
 
 A native number input whose model stays a `string`, never a JS number, matching every other text-mode type and avoiding the native `valueAsNumber` coercion.
 
-The grouped `number` property (`min`, `max`, `step`) forwards native spinner and stepping hints. These are affordance only, they enforce nothing on submit: pair them with a `restriction` (`minInclusive`, `maxInclusive`, `totalDigits`, `fractionDigits`) for actual validation.
+The per-type `min`, `max`, and `step` properties forward native spinner and stepping hints. These are affordance only, they enforce nothing on submit: pair them with a `restriction` (`minInclusive`, `maxInclusive`, `totalDigits`, `fractionDigits`) for actual validation.
 
 ```ts
 const duration = {
   name: 'duration',
   type: 'number',
   suffix: 'min',
-  number: { min: 0, max: 240, step: 5 },
+  min: 0,
+  max: 240,
+  step: 5,
   restriction: { minInclusive: 0, maxInclusive: 240 },
 };
 ```
@@ -110,7 +112,7 @@ A single-file upload rendered as a styled trigger, a filename display, and a cle
 
 - `xsd_required` treats a held `File` as present and `undefined` as absent, so a required attachment validates with no extra wiring.
 - The displayed filename and clear button always reflect the field's current value, including after `resetForm`, `resetField`, or a programmatic `setFieldValue`; the component never remembers a value of its own.
-- The grouped `file` property sets the native `accept` filter and the clear button's accessible name; see [`file`](/reference/starter-field-properties#file).
+- The per-type `accept` property sets the native accept filter; see [`accept`](/reference/starter-field-properties#accept).
 
 ## `heading`
 

@@ -434,7 +434,7 @@ const metadata: Metadata[] = [
                 fieldOptions: { label: 'Include team training' },
                 description: 'Turn on to schedule a training session during onboarding.',
                 colSpan: 'full',
-                checkbox: { falseAsUndefined: true },
+                falseAsUndefined: true,
               },
               {
                 name: 'trainingFormat',

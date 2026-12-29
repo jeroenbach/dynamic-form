@@ -1,3 +1,6 @@
+import type { Ref } from 'vue';
+import type { Metadata } from '@/examples/TestFormTemplate.vue';
+import type { ComputedPropsFieldOf, ReadOnlyFieldOf } from '@/types/FieldMetadata';
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { toRaw } from 'vue';
@@ -143,7 +146,7 @@ describe('component DynamicFormItemArray - logic', () => {
             fieldOptions: { label: 'People' },
             maxOccurs: 3,
             computeOnChildValueChange: true,
-            computedProps: [(field, value) => {
+            computedProps: [(field: ComputedPropsFieldOf<Metadata>, value: Ref<unknown>) => {
               if (field.path !== 'people[0]')
                 return;
               updateCount++;
@@ -195,7 +198,7 @@ describe('component DynamicFormItemArray - logic', () => {
             type: 'heading',
             fieldOptions: { label: 'People' },
             maxOccurs: 3,
-            computedProps: [(field, value) => {
+            computedProps: [(field: ComputedPropsFieldOf<Metadata>, value: Ref<unknown>) => {
               if (field.path !== 'people[0]')
                 return;
               updateCount++;
@@ -339,12 +342,12 @@ describe('component DynamicFormItemArray - logic', () => {
             maxOccurs: 3,
             computedProps: [
               // Occurrence level: disable the occurrence when any of its children are disabled
-              (f, _v, childFields) => {
+              (f: ComputedPropsFieldOf<Metadata>, _v: Ref<unknown>, childFields: Ref<ReadOnlyFieldOf<Metadata>[]>) => {
                 if (f.path !== 'people' && childFields.value.some(c => c.disabled))
                   f.disabled = true;
               },
               // Array level: track how many occurrences are disabled
-              (f, _v, childFields) => {
+              (f: ComputedPropsFieldOf<Metadata>, _v: Ref<unknown>, childFields: Ref<ReadOnlyFieldOf<Metadata>[]>) => {
                 if (f.path === 'people') {
                   disabledOccurrenceCount = childFields.value.filter(c => c.disabled).length;
                   childFields.value.forEach(() => {}); // subscribe to childFields reactivity

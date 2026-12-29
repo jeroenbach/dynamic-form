@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 import CheckboxField from '@/CheckboxField.vue';
 import ToggleSwitch from '@/ToggleSwitch.vue';
@@ -50,14 +50,32 @@ describe('component CheckboxField', () => {
     expect(wrapper.find('.sft-error').attributes('id')).toBe('terms-error');
   });
 
-  it('clicking the error text does not toggle the control', async () => {
+  it('clicking the label toggles the control, clicking the error text does not', async () => {
+    const onChange = vi.fn();
     const wrapper = mount(CheckboxField, {
       props: { label: 'Accept terms', inputId: 'terms', errorMessage: 'Accept the terms' },
+      slots: { default: () => h(ToggleSwitch, { onChange }) },
     });
 
     await wrapper.find('.sft-error').trigger('click');
+    expect(onChange).not.toHaveBeenCalled();
 
-    expect(wrapper.emitted('click')).toBeUndefined();
+    await wrapper.find('label').trigger('click');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it('clicking the label toggles a native checkbox in the slot only once', async () => {
+    const onChange = vi.fn();
+    const wrapper = mount(CheckboxField, {
+      props: { label: 'Accept terms', inputId: 'terms' },
+      slots: { default: () => h('input', { id: 'terms', type: 'checkbox', onChange }) },
+      attachTo: document.body,
+    });
+
+    wrapper.find('label').element.click();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(wrapper.find('input').element.checked).toBe(true);
   });
 
   describe('accessibility', () => {

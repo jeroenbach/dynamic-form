@@ -4,10 +4,10 @@ The [starter template](/guide/starter-template) ships a complete set of controls
 
 Along the way you'll see:
 
-- Declaring extra field types and field properties with `extendMetadata`
+- Declaring extra field types and per-type field properties with `extendMetadata`
 - Supplying the `<type>-input` slot for each new type through a wrapper component
 - The new controls rendering inside the starter's built-in field chrome (label, description, error message)
-- Full type safety: `min`, `max`, `step`, `maxRating`, and the new `type` values are checked in your metadata
+- Full type safety: `min`/`max`/`step` are only offered on a `range` field, `maxRating` only on a `rating` field, and the new `type` values are checked in your metadata
 
 ## Live Example
 
@@ -15,9 +15,11 @@ Along the way you'll see:
 
 ## 1. Declare the field types
 
-`extendMetadata` layers your own field types and properties on top of the built-in catalogue. It is purely a type carrier: nothing is merged at runtime. Keep it in a `.ts` file next to the template so pages can import the `Metadata` type without pulling in the component:
+`extendMetadata` layers your own field types and properties on top of the built-in catalogue. It is purely a type carrier: nothing is merged at runtime. The fifth generic, `ExtraTypeProperties`, scopes a property to one type name: `range`'s `min`/`max`/`step` are not offered on a `rating` field, and `rating`'s `maxRating` is not offered on a `range` field, or on any built-in type. Keep it in a `.ts` file next to the template so pages can import the `Metadata` type without pulling in the component:
 
 <<< @/.vitepress/theme/components/ProjectFormTemplate.ts#metadata-configuration{ts} [ProjectFormTemplate.ts]
+
+A property name declared for more than one type must have the same value type in each; see the [`withFieldProps` reference](/reference/define-metadata#per-type-extended-properties-withfieldprops) for why.
 
 ## 2. Wrap the starter template
 
@@ -29,7 +31,7 @@ Because the slots are named `range-input` and `rating-input`, the new controls r
 
 ## 3. Use the new types in metadata
 
-Pass the wrapper as the template and use the new types like any built-in one. TypeScript checks `min`, `max`, `step`, and `maxRating` because the `Metadata` type comes from the extended configuration:
+Pass the wrapper as the template and use the new types like any built-in one. Because the `Metadata` type comes from the extended configuration, TypeScript only offers `min`/`max`/`step` on a `range` field and `maxRating` on a `rating` field, and flags either one on any other type as a compile error:
 
 <<< @/.vitepress/theme/components/FormExampleProjectFields.vue#metadata{ts} [FormExampleProjectFields.vue]
 

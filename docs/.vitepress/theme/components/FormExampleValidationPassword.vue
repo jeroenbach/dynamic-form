@@ -34,7 +34,7 @@ const metadata: Metadata[] = [
   {
     name: 'password',
     type: 'password',
-    password: { showStrengthBar: true },
+    showStrengthBar: true,
     fieldOptions: { label: 'Password' },
     description: 'Must contain 8+ characters, uppercase, lowercase, a number and a special character.',
     validation: validatePassword,

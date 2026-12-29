@@ -6,6 +6,7 @@
 import type { DynamicFormTemplate as _DynamicFormTemplate, MetadataConfiguration } from '@bach.software/vue-dynamic-form';
 import type { IconOverrideProps } from '@/iconOverride';
 import type { StarterLanguagePack, StarterPackLookup } from '@/languagePack';
+import type { StarterTypeProperties } from '@/metadata';
 import type { ReadonlyDisplayFieldMetadata, ReadonlyDisplayPack } from '@/readonlyDisplay';
 import type { FieldCascadeFieldMetadata, FieldCascadeSettings } from '@/useFieldCascade';
 import { DynamicFormTemplate, isPathInSection } from '@bach.software/vue-dynamic-form';
@@ -123,6 +124,20 @@ interface LocaleSettings { activePack?: StarterLanguagePack | StarterPackLookup,
 
 function numberLocale(s: { settings: LocaleSettings }): string {
   return resolvePackLocale(s.settings);
+}
+
+/**
+ * Reads a field's own per-type properties (`showStrengthBar`, `falseAsUndefined`,
+ * `min`/`max`/`step`, `accept`), flattened directly onto the field by `defineMetadata`'s
+ * `withFieldProps`. The slot scope's `fieldMetadata` type only carries properties shared
+ * across every field type, not one type's own narrowed entry, so a field read here always
+ * resolves to all four built-in types' properties at once (each actually present only on
+ * its own field type at runtime; the others are simply `undefined`).
+ */
+function typeProps(fieldMetadata: object): Partial<
+  StarterTypeProperties['password'] & StarterTypeProperties['checkbox'] & StarterTypeProperties['number'] & StarterTypeProperties['file']
+> {
+  return fieldMetadata;
 }
 
 // Passes the raw string from the input event instead of letting vee-validate's handleChange
@@ -719,9 +734,9 @@ function passthroughSlotNames() {
             v-bind="textModeInputAttrs(s)"
             :value="s.fieldContext.value.value"
             :type="s.fieldMetadata.type"
-            :min="s.fieldMetadata.number?.min ?? s.fieldMetadata.date?.min"
-            :max="s.fieldMetadata.number?.max ?? s.fieldMetadata.date?.max"
-            :step="s.fieldMetadata.number?.step"
+            :min="typeProps(s.fieldMetadata).min ?? s.fieldMetadata.date?.min"
+            :max="typeProps(s.fieldMetadata).max ?? s.fieldMetadata.date?.max"
+            :step="typeProps(s.fieldMetadata).step"
             class="sft-input-suffix-input"
             @input="handleTextInput($event, s)"
             @blur="s.fieldContext.handleBlur($event)"
@@ -733,9 +748,9 @@ function passthroughSlotNames() {
           v-bind="textModeInputAttrs(s)"
           :value="s.fieldContext.value.value"
           :type="s.fieldMetadata.type"
-          :min="s.fieldMetadata.number?.min ?? s.fieldMetadata.date?.min"
-          :max="s.fieldMetadata.number?.max ?? s.fieldMetadata.date?.max"
-          :step="s.fieldMetadata.number?.step"
+          :min="typeProps(s.fieldMetadata).min ?? s.fieldMetadata.date?.min"
+          :max="typeProps(s.fieldMetadata).max ?? s.fieldMetadata.date?.max"
+          :step="typeProps(s.fieldMetadata).step"
           @input="handleTextInput($event, s)"
           @blur="s.fieldContext.handleBlur($event)"
         />
@@ -835,7 +850,7 @@ function passthroughSlotNames() {
           :id="s.fieldMetadata.path"
           :dataTestid="`${s.fieldMetadata.path}-input`"
           :value="s.fieldContext.value.value"
-          :accept="s.fieldMetadata.file?.accept"
+          :accept="typeProps(s.fieldMetadata).accept"
           :chooseButtonText="packText(s, 'file.chooseButtonText')"
           :changeButtonText="packText(s, 'file.changeButtonText')"
           :noFileText="packText(s, 'file.noFileText')"
@@ -857,7 +872,7 @@ function passthroughSlotNames() {
           :checked="s.fieldContext.value.value"
           :label="toValue(s.fieldContext.label)"
           :disabled="visualDisabled"
-          :falseAsUndefined="s.fieldMetadata.checkbox?.falseAsUndefined"
+          :falseAsUndefined="typeProps(s.fieldMetadata).falseAsUndefined"
           :ariaInvalid="s.fieldContext.errorMessage.value ? true : undefined"
           :ariaDescribedby="ariaDescribedby(s.fieldMetadata.path, !!s.fieldMetadata.description, !!s.fieldContext.errorMessage.value)"
           @change="s.fieldContext.handleChange"
@@ -885,7 +900,7 @@ function passthroughSlotNames() {
           @blur="s.fieldContext.handleBlur(); announcePasswordStrength(s.fieldMetadata.path)"
         />
         <PasswordStrengthBar
-          v-if="s.fieldMetadata.password?.showStrengthBar"
+          v-if="typeProps(s.fieldMetadata).showStrengthBar"
           :ref="(el: unknown) => setStrengthBarRef(s.fieldMetadata.path, el)"
           :dataTestid="`${s.fieldMetadata.path}-input`"
           :password="s.fieldContext.value.value"

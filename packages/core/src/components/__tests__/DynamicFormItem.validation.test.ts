@@ -1,3 +1,5 @@
+import type { Metadata } from '@/examples/TestFormTemplate.vue';
+import type { ComputedPropsFieldOf } from '@/types/FieldMetadata';
 import { flushPromises, mount } from '@vue/test-utils';
 import { configure } from 'vee-validate';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -1353,7 +1355,7 @@ describe('component DynamicFormItem', () => {
             name: 'person',
             type: 'heading',
             minOccurs: 0,
-            computedProps: [(field) => {
+            computedProps: [(field: ComputedPropsFieldOf<Metadata>) => {
               field.validation = requireFirstName.value ? validateRequireFirstName : validateAlwaysPasses;
             }],
             children: [{ name: 'firstName', type: 'text', minOccurs: 0 }],
@@ -1659,7 +1661,7 @@ describe('component DynamicFormItem', () => {
           metadata: [{
             name: 'outer',
             type: 'heading',
-            computedProps: [(field) => {
+            computedProps: [(field: ComputedPropsFieldOf<Metadata>) => {
               field.skipValidation = shouldSkip.value;
             }],
             children: [{

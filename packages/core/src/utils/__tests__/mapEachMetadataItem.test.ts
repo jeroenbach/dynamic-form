@@ -27,20 +27,23 @@ describe('mapEachMetadataItem', () => {
 
   it('maps root, children and choice items recursively in traversal order', () => {
     let visitOrder = 0;
+    // A node is either a group (children) or a choice (choice), never both, so the
+    // root group carries two children: a plain one and one that itself is a choice.
     const metadata: TestMetadata = {
       name: 'root',
-      type: 'text',
       children: [
         {
           name: 'child',
-          type: 'text',
           choice: [
             { name: 'grandchild-choice', type: 'text' },
           ],
         },
-      ],
-      choice: [
-        { name: 'root-choice', type: 'text' },
+        {
+          name: 'rootChoice',
+          choice: [
+            { name: 'root-choice', type: 'text' },
+          ],
+        },
       ],
     };
 
@@ -52,29 +55,32 @@ describe('mapEachMetadataItem', () => {
 
     expect(result).toEqual({
       name: 'root',
-      type: 'text',
       visited: true,
       visitOrder: 1,
       children: [
         {
           name: 'child',
-          type: 'text',
           visited: true,
           visitOrder: 2,
           choice: [
             { name: 'grandchild-choice', type: 'text', visited: true, visitOrder: 3 },
           ],
         },
-      ],
-      choice: [
-        { name: 'root-choice', type: 'text', visited: true, visitOrder: 4 },
+        {
+          name: 'rootChoice',
+          visited: true,
+          visitOrder: 4,
+          choice: [
+            { name: 'root-choice', type: 'text', visited: true, visitOrder: 5 },
+          ],
+        },
       ],
     });
   });
 
   it('maps an array of root nodes and returns an array', () => {
     const metadata: TestMetadata[] = [
-      { name: 'first', type: 'text', children: [{ name: 'firstChild', type: 'text' }] },
+      { name: 'first', children: [{ name: 'firstChild', type: 'text' }] },
       { name: 'second', type: 'text' },
     ];
 
@@ -84,11 +90,11 @@ describe('mapEachMetadataItem', () => {
     });
 
     expect(result).toEqual([
-      { name: 'first', type: 'text', visited: true, children: [{ name: 'firstChild', type: 'text', visited: true }] },
+      { name: 'first', visited: true, children: [{ name: 'firstChild', type: 'text', visited: true }] },
       { name: 'second', type: 'text', visited: true },
     ]);
     expect(metadata).toEqual([
-      { name: 'first', type: 'text', children: [{ name: 'firstChild', type: 'text' }] },
+      { name: 'first', children: [{ name: 'firstChild', type: 'text' }] },
       { name: 'second', type: 'text' },
     ]);
   });
@@ -96,7 +102,6 @@ describe('mapEachMetadataItem', () => {
   it('passes a shallow clone to the callback and leaves the original tree unchanged', () => {
     const metadata: TestMetadata = {
       name: 'root',
-      type: 'text',
       children: [{ name: 'child', type: 'text' }],
     };
 
@@ -111,7 +116,6 @@ describe('mapEachMetadataItem', () => {
     expect(callbackItems[1]).not.toBe(metadata.children?.[0]);
     expect(metadata).toEqual({
       name: 'root',
-      type: 'text',
       children: [{ name: 'child', type: 'text' }],
     });
   });

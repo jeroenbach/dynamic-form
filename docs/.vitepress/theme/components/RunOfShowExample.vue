@@ -388,8 +388,10 @@ const metadata: Metadata[] = [
     name: 'curfewCheck',
     type: 'curfew',
     minOccurs: 0,
-    validation: () => curfewValidation(),
+    // A display-only leaf is read-only as static metadata; computedProps is the channel that
+    // sets its validation here.
     computedProps: [(thisField) => {
+      thisField.validation = () => curfewValidation();
       // Reads every nested value here, not just the top-level key, so this recomputes whenever
       // any occurrence is added, removed, reordered, or edited, or any schedule anchor changes,
       // which is exactly when the curfew check needs to re-run.

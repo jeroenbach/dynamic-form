@@ -144,49 +144,18 @@ export interface StarterFieldProperties {
     description?: string
   }
 
-  /** Extras of a `password` field. */
-  password?: {
-    /** Shows a strength bar under the input that rates the typed password. */
-    showStrengthBar?: boolean
-  }
-
-  /** Extras of a `checkbox` field. */
-  checkbox?: {
-    /** Store `undefined` instead of `false` when the toggle is off. */
-    falseAsUndefined?: boolean
-  }
-
-  /**
-   * Native spinner/stepping hints of a `number` field, forwarded as plain `min`/`max`/`step`
-   * attributes. These are affordance only: they do not enforce anything on submit, so pair
-   * them with a matching `restriction` (`minInclusive`/`maxInclusive`) for real validation.
-   */
-  number?: {
-    /** Lowest value the native spinner offers. */
-    min?: number
-    /** Highest value the native spinner offers. */
-    max?: number
-    /** Amount the native spinner changes per click, e.g. `0.5`. */
-    step?: number
-  }
-
   /**
    * Native bound hints of a `date` field, forwarded as plain `min`/`max` attributes (`YYYY-MM-DD`,
-   * matching the native control's own value format). Like `number?.min`/`max`, these are affordance
-   * only: a violation surfaces through the browser's own validity message, not a pack-translated
-   * one, and they do not enforce anything on submit. `xsd_minInclusive`/`xsd_maxInclusive` do not
-   * compose with a `date` field (the engine coerces the value with `Number()`, which is always
-   * `NaN` for a date string), so use this property for a real date bound instead of a restriction.
+   * matching the native control's own value format). Like a `number` field's own `min`/`max`,
+   * these are affordance only: a violation surfaces through the browser's own validity message,
+   * not a pack-translated one, and they do not enforce anything on submit.
+   * `xsd_minInclusive`/`xsd_maxInclusive` do not compose with a `date` field (the engine coerces
+   * the value with `Number()`, which is always `NaN` for a date string), so use this property for
+   * a real date bound instead of a restriction.
    */
   date?: {
     min?: string
     max?: string
-  }
-
-  /** Extras of a `file` field. */
-  file?: {
-    /** Native accept filter forwarded to the input, e.g. ".pdf,.doc,.docx". */
-    accept?: string
   }
 
   /** The review page of a wizard (a `wizardSummaryPage` field). */
@@ -195,6 +164,40 @@ export interface StarterFieldProperties {
     groups?: ReviewGroupProps[]
     /** Confirmation text shown in a highlighted box above the submit button. Without it the box is not shown. */
     confirmation?: string
+  }
+}
+
+/**
+ * Extended properties scoped to one built-in field type name, declared through
+ * `starterMetadata.withFieldProps()`. A field of a type listed here offers only its own
+ * entry's properties (plus the shared `StarterFieldProperties`); a field of a different
+ * type does not see them, and setting one on the wrong type is a compile error.
+ */
+export interface StarterTypeProperties {
+  password: {
+    /** Shows a strength bar under the input that rates the typed password. */
+    showStrengthBar?: boolean
+  }
+  checkbox: {
+    /** Store `undefined` instead of `false` when the toggle is off. */
+    falseAsUndefined?: boolean
+  }
+  /**
+   * Native spinner/stepping hints, forwarded as plain `min`/`max`/`step` attributes. These
+   * are affordance only: they do not enforce anything on submit, so pair them with a
+   * matching `restriction` (`minInclusive`/`maxInclusive`) for real validation.
+   */
+  number: {
+    /** Lowest value the native spinner offers. */
+    min?: number
+    /** Highest value the native spinner offers. */
+    max?: number
+    /** Amount the native spinner changes per click, e.g. `0.5`. */
+    step?: number
+  }
+  file: {
+    /** Native accept filter forwarded to the input, e.g. ".pdf,.doc,.docx". */
+    accept?: string
   }
 }
 
@@ -232,7 +235,8 @@ export interface StarterSettingsProperties {
 }
 
 /** The built-in starter field types and their extended properties. */
-export const starterMetadata = defineMetadata<StarterValueTypes, StarterFieldProperties, StarterSlotProperties, StarterSettingsProperties>();
+export const starterMetadata = defineMetadata<StarterValueTypes, StarterFieldProperties, StarterSlotProperties, StarterSettingsProperties>()
+  .withFieldProps<StarterTypeProperties>();
 
 /** A field in a metadata tree built on the starter catalogue; type your `metadata` arrays with `StarterMetadata[]`. */
 export type StarterMetadata = GetMetadataType<typeof starterMetadata>;
@@ -241,8 +245,17 @@ export type StarterMetadata = GetMetadataType<typeof starterMetadata>;
 export type StarterDynamicFormSettings = GetDynamicFormSettingsType<typeof starterMetadata>;
 
 /**
- * Layers your own field types, field properties, slot properties, and settings on top of
- * `starterMetadata`. On a key collision your declaration replaces the built-in one.
+ * Layers your own field types, field properties, per-type properties, slot properties, and
+ * settings on top of `starterMetadata`. On a key collision your declaration replaces the
+ * built-in one; for `ExtraTypeProperties` this replacement happens per type name, so
+ * redeclaring one built-in type's entry (e.g. to add a prop to `password`) replaces that
+ * type's whole entry rather than merging into it, and any built-in property you do not
+ * re-list is gone for that type (the same key-level-replacement rule `extendMetadata`
+ * already applies to `ExtraFieldProperties`).
+ *
+ * `ExtraTypeProperties`'s keys are checked against every built-in and extra type name plus
+ * `'default'`, exactly like `withFieldProps()`: an unknown or stale key is a compile error at
+ * the call site, not a silent no-op.
  *
  * Purely a type carrier: nothing is merged at runtime.
  */
@@ -251,11 +264,26 @@ export function extendMetadata<
   ExtraFieldProperties extends object = object,
   ExtraSlotProperties extends object = object,
   ExtraSettingsProperties extends object = object,
+  ExtraTypeProperties extends Partial<Record<keyof StarterValueTypes | keyof ExtraValueTypes | 'default', object>> & { [K in Exclude<keyof ExtraTypeProperties, keyof StarterValueTypes | keyof ExtraValueTypes | 'default'>]: never } = object,
 >() {
-  return defineMetadata<
+  const base = defineMetadata<
     Omit<StarterValueTypes, keyof ExtraValueTypes> & ExtraValueTypes,
     Omit<StarterFieldProperties, keyof ExtraFieldProperties> & ExtraFieldProperties,
     Omit<StarterSlotProperties, keyof ExtraSlotProperties> & ExtraSlotProperties,
     Omit<StarterSettingsProperties, keyof ExtraSettingsProperties> & ExtraSettingsProperties
   >();
+
+  // Built directly rather than through the chained `withFieldProps()` call: that method's
+  // exact-keys constraint is checked against `FieldValueTypes` at the call site, which is
+  // still an open generic here (this function's own `ExtraValueTypes`), not the finite,
+  // concrete key set the constraint needs to reduce. The per-type merge itself stays the
+  // same key-level `Omit<Built-in, keyof Extra> & Extra` shape as the other three bags above.
+  return {
+    fieldTypes: base.fieldTypes,
+    extendedProperties: base.extendedProperties,
+    slotProperties: base.slotProperties,
+    extendedSettingsProperties: base.extendedSettingsProperties,
+    valueTypes: base.valueTypes,
+    typeProperties: base.typeProperties as Omit<StarterTypeProperties, keyof ExtraTypeProperties> & ExtraTypeProperties,
+  };
 }

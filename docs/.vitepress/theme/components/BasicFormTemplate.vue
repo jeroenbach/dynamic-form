@@ -11,7 +11,7 @@ export type Metadata = GetMetadataType<typeof metadata>;
 const metadata = defineMetadata<
   {
     text: string
-    heading: string
+    heading: never
   }
 >();
 // #endregion basic-form-template

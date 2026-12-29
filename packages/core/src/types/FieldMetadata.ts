@@ -558,13 +558,24 @@ FieldMetadata<ExtendedFieldTypes, ExtendedProperties>,
 /**
  * Gets the `ComputedPropsFieldType` that matches your own `FieldMetadata` type.
  * Handy for typing a `computedProps` function you write outside the metadata tree.
+ *
+ * `T`'s field type names come from its own `type` property, read directly by indexed
+ * access rather than by matching the whole shape against `FieldMetadata<infer FT, ...>`.
+ * A `GetMetadataType` union's members no longer structurally match that shape one
+ * property at a time, and letting `FT` get inferred from both the `type` property
+ * (covariant) and the `computedProps` callback parameter (contravariant) at once
+ * makes TypeScript give up and fall back to the generic's default (`string`),
+ * silently losing the declared type names. Reading `T['type']` sidesteps that: for a
+ * union, it resolves to the union of every member's own `type`, keeping `thisField`/
+ * `childFields` at the same widened shape regardless of which member a node is.
  */
 export type ComputedPropsFieldOf<T extends FieldMetadata<any, any>>
-  = T extends FieldMetadata<infer FT, infer EP> ? ComputedPropsFieldType<FT, EP> : never;
+  = T extends FieldMetadata<any, infer EP> ? ComputedPropsFieldType<Extract<T['type'], string>, EP> : never;
 
 /**
  * Gets the `ReadOnlyFieldType` that matches your own `FieldMetadata` type.
  * Handy for typing the `childFields` argument of a `computedProps` function.
+ * See `ComputedPropsFieldOf` for why `T['type']` is read by indexed access.
  */
 export type ReadOnlyFieldOf<T extends FieldMetadata<any, any>>
-  = T extends FieldMetadata<infer FT, infer EP> ? ReadOnlyFieldType<FT, EP> : never;
+  = T extends FieldMetadata<any, infer EP> ? ReadOnlyFieldType<Extract<T['type'], string>, EP> : never;

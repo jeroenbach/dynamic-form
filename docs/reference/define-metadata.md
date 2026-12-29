@@ -90,6 +90,78 @@ Slots can then destructure the setting directly:
 </DynamicFormTemplate>
 ```
 
+## Per-Type Extended Properties (`withFieldProps`)
+
+`ExtendedFieldProperties` adds properties to every field, regardless of type. When a property only makes sense on one specific type (a password strength flag, a file upload's accepted extensions), declare it once per type instead, by chaining `.withFieldProps()` on the result of `defineMetadata()`:
+
+```ts
+const metadata = defineMetadata<
+  { text: string, password: string },
+  { label?: string }
+>().withFieldProps<{
+  password: { showStrengthBar?: boolean }
+}>();
+```
+
+A `password` field then offers `showStrengthBar`; a `text` field does not see it at all, and setting it there is a compile error instead of a silently ignored property. A type with no entry in the map still gets the shared `ExtendedFieldProperties` (here, `label`): nothing is lost for types that don't need their own extras.
+
+### Signature
+
+```ts
+function withFieldProps<
+  P extends Partial<Record<keyof FieldValueTypes | 'default', object>>
+>(): MetadataConfiguration;
+```
+
+`P`'s keys are checked exactly against your declared field type names plus `'default'`: an unknown key, or a key for a type you later rename or remove from `FieldValueTypes`, is a compile error at the call site, not a silently ignored entry. This also catches the case where one key is correct and a sibling key is a typo:
+
+```ts
+// @ts-expect-error 'passwrd' is a typo of 'password', not a declared field type
+defineMetadata<{ text: string, password: string }>().withFieldProps<{
+  password: { showStrengthBar?: boolean }
+  passwrd: { showStrengthBar?: boolean }
+}>();
+```
+
+An empty object type-checks and behaves exactly like never calling `withFieldProps()` at all:
+
+```ts
+defineMetadata<{ text: string }>().withFieldProps<object>();
+```
+
+::: tip
+Declare the map as a type alias or an inline object type, matching the convention every other `defineMetadata` generic parameter already follows, rather than a `TypeScript interface`.
+:::
+
+### `GetMetadataType` and the per-type map
+
+`GetMetadataType<T>` already returns a discriminated union, one member per field shape (see [FieldMetadata: Shape narrowing](/reference/field-metadata#shape-narrowing)). When the configuration chains `.withFieldProps()`, each value-holding or display-only leaf member is additionally narrowed to its own declared entry, merged onto the shared `ExtendedFieldProperties`:
+
+```ts
+export type Metadata = GetMetadataType<typeof metadata>;
+
+const fields: Metadata[] = [
+  { name: 'pwd', type: 'password', label: 'Password', showStrengthBar: true }, // ✓
+  // @ts-expect-error showStrengthBar belongs to 'password', not 'text'
+  { name: 'userName', type: 'text', showStrengthBar: true },
+];
+```
+
+Group, choice, and wizard members are unaffected: a per-type declaration is about a field's `type`, which only a leaf carries. `computedProps`'s `thisField`/`childFields` parameters still resolve to the widened member view, so a per-type property is readable and writable there exactly like any other extended property, with no special handling required.
+
+::: warning Give a shared property name the same type everywhere
+If two different types declare a property with the same name, give it the same value type in both entries:
+
+```ts
+defineMetadata<{ number: string, text: string }>().withFieldProps<{
+  number: { min?: number }
+  text: { min?: string } // avoid: same name as `number.min`, different type
+}>();
+```
+
+`computedProps`'s `thisField`/`childFields` resolve to the widened member view (above), which merges every type's per-type properties onto one object. A property name that means two different types in two different type entries merges to a type both values satisfy, which for incompatible types collapses to `never`: any read or write of it inside `computedProps` then fails to compile, even though the authoring-side leaf members stay correctly typed. Keep a shared name's value type consistent to avoid this.
+:::
+
 ## Return Value
 
 The returned object is a `MetadataConfiguration`. It carries no runtime data — its sole purpose is to give TypeScript the type information needed for:

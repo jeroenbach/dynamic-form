@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ComputedPropsFieldOf } from '@bach.software/vue-dynamic-form';
 import type { ReviewGroupProps } from '@bach.software/vue-dynamic-form-starter';
 import type { Metadata } from './AdvancedForm.vue';
 import { removeNullValues, useDynamicForm } from '@bach.software/vue-dynamic-form';
@@ -157,7 +158,7 @@ const metadata: Metadata[] = [
         name: 'attendee',
         type: 'heading',
         fieldOptions: { label: label('attendee') },
-        computedProps: [(field) => {
+        computedProps: [(field: ComputedPropsFieldOf<Metadata>) => {
           field.description = texts.value.attendeeDescription;
           field.helpText = texts.value.attendee;
         }],
@@ -199,7 +200,7 @@ const metadata: Metadata[] = [
             type: 'password',
             fieldOptions: { label: label('password') },
             restriction: { minLength: 8 },
-            password: { showStrengthBar: true },
+            showStrengthBar: true,
             autocomplete: 'new-password',
             colSpan: 'full',
           },
@@ -222,7 +223,7 @@ const metadata: Metadata[] = [
         minOccurs: 0,
         maxOccurs: 5,
         array: { itemFieldForTitle: 'fullName' },
-        computedProps: [(field) => {
+        computedProps: [(field: ComputedPropsFieldOf<Metadata>) => {
           field.description = texts.value.participantsDescription;
           field.helpText = texts.value.participantsStep;
           field.array = { ...field.array, itemName: texts.value.participant, itemNamePlural: texts.value.participantsPlural };
@@ -249,7 +250,7 @@ const metadata: Metadata[] = [
             maxOccurs: 4,
             fieldOptions: { label: label('standardTicket') },
             children: [
-              { name: 'quantity', type: 'number', fieldOptions: { label: label('quantity') }, number: { min: 1 } },
+              { name: 'quantity', type: 'number', fieldOptions: { label: label('quantity') }, min: 1 },
             ],
           },
           {
@@ -258,7 +259,7 @@ const metadata: Metadata[] = [
             maxOccursTotal: 1,
             fieldOptions: { label: label('vipTicket') },
             children: [
-              { name: 'quantity', type: 'number', fieldOptions: { label: label('quantity') }, number: { min: 1 } },
+              { name: 'quantity', type: 'number', fieldOptions: { label: label('quantity') }, min: 1 },
             ],
           },
         ],

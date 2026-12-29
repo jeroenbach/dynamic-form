@@ -40,7 +40,7 @@ export const telMetadata = { name: 'phone', type: 'tel', fieldOptions: { label: 
 
 export const urlMetadata = { name: 'website', type: 'url', fieldOptions: { label: 'Website' } };
 
-export const passwordMetadata = { name: 'password', type: 'password', fieldOptions: { label: 'Password' }, password: { showStrengthBar: true } };
+export const passwordMetadata = { name: 'password', type: 'password', fieldOptions: { label: 'Password' }, showStrengthBar: true };
 
 export const textareaMetadata = { name: 'bio', type: 'textarea', fieldOptions: { label: 'Bio' } };
 
@@ -55,7 +55,7 @@ export const fileMetadata = {
   name: 'resume',
   type: 'file',
   fieldOptions: { label: 'Resume' },
-  file: { accept: '.pdf,.doc,.docx' },
+  accept: '.pdf,.doc,.docx',
 };
 
 export const richTextMetadataConfiguration = extendMetadata<object, { toolbar?: boolean }>();

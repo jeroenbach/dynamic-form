@@ -4,6 +4,23 @@
 
 Use `GetMetadataType` to get a fully typed alias for your specific template configuration. See [defineMetadata()](/reference/define-metadata#getmetadatatype).
 
+## Shape narrowing
+
+`GetMetadataType<T>` does not return one flat object type. It returns a discriminated union: writing a field's metadata narrows which properties your editor offers, based on the field's shape (how the field is held together, not its declared `type`):
+
+| Shape                                                                        | Offers only                                                                              | Never offers                                                                                    |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Leaf (a `type` holding a real value, e.g. `text`)                            | `restriction`, `validation`, `attributes`, `isComplexType`                               | `children`, `choice`, `wizard`, `explicitChoiceSelection`, `displayOrder`, `preserveOrder`      |
+| Display-only leaf (a `type` whose declared value is `never`, e.g. a heading) | nothing beyond the common properties                                                     | `restriction`, `validation`, `attributes`, `isComplexType`, plus everything a leaf never offers |
+| Group (has `children`)                                                       | `children`                                                                               | `restriction`, `validation`, `choice`, and every choice-only property                           |
+| Choice (has `choice`)                                                        | `choice`, `explicitChoiceSelection`, `displayOrder`, `preserveOrder`, `preserveOnSwitch` | `restriction`, `validation`, `children`                                                         |
+| Choice branch (an entry inside `choice`)                                     | everything its own shape allows, plus `maxOccursTotal`, `presenceValue`                  | —                                                                                               |
+| Wizard (`wizard: true`)                                                      | `children` (its pages)                                                                   | `restriction`, `validation`                                                                     |
+
+A group or a choice may still carry a display-only `type` (e.g. `grid`, or the starter's `type: 'heading'` explicit choice): the shape is decided by `children`/`choice` being present, not by whether `type` is set. A value-holding type (one declared with a real value, like `text: string`) can never be a container's own `type`.
+
+This is purely an authoring-time narrowing: it changes what your editor offers and what is a compile error, not how the engine renders or validates a field. Plain `FieldMetadata` (not going through `GetMetadataType`) stays the flat, unnarrowed shape described below, which is what the engine itself works with internally.
+
 ## Core Identity
 
 ### `name`
@@ -139,6 +156,8 @@ Type: `object`
 
 XSD-inspired data constraints. Each property generates a corresponding vee-validate rule automatically.
 
+Under `GetMetadataType`, only offered on a value-holding leaf: a group, a choice, a wizard, and a display-only leaf (declared value `never`) don't offer it. See [Shape narrowing](#shape-narrowing).
+
 | Property         | Type                                    | Generates rule                             |
 | ---------------- | --------------------------------------- | ------------------------------------------ |
 | `minLength`      | `number`                                | `xsd_minLength`                            |
@@ -181,6 +200,8 @@ Or a function:
 ```ts
 { validation: value => value !== 'forbidden' || 'This value is not allowed'; }
 ```
+
+Under `GetMetadataType`, only offered on a value-holding leaf, for the same reason as `restriction`: see [Shape narrowing](#shape-narrowing). To run a cross-field check that depends on several children, set `field.validation` from a `computedProps` function instead of declaring it statically; `computedProps` can set it regardless of shape.
 
 ### `skipValidation`
 
@@ -255,6 +276,8 @@ const group = {
 
 When `minOccurs: 0` is set on the parent, all child requirements are suspended until at least one child has a value.
 
+Under `GetMetadataType`, a field with `children` is a group, which excludes `restriction`, `validation`, `choice`, and every choice-only property. A group may still carry a display-only `type` (e.g. `grid`); see [Shape narrowing](#shape-narrowing).
+
 ### `choice`
 
 Type: `FieldMetadata[]`
@@ -275,6 +298,8 @@ const choiceField = {
 
 Combine `choice` with `maxOccurs > 1` to allow multiple independent choices (each picks its own branch).
 Combine `choice` with group branches (using `children`) for complex branching forms.
+
+Under `GetMetadataType`, a field with `choice` is the only shape offering `explicitChoiceSelection`, `displayOrder`, `preserveOrder`, and `preserveOnSwitch`; it excludes `restriction`/`validation` on the choice node itself. A choice may still carry a display-only `type` (e.g. the starter's `type: 'heading'` explicit choice). Each entry inside `choice` is a branch: its element type is the full field union plus `maxOccursTotal`/`presenceValue`, which are offered only there. See [Shape narrowing](#shape-narrowing).
 
 ### `explicitChoiceSelection`
 
@@ -378,6 +403,8 @@ const choiceField = {
 Type: `boolean | WizardConfig` | Default: `false` (absent)
 
 Marks this field as a wizard: a multi-step shape rendered through `DynamicFormItemWizard`, checked before `choice`/array/parent detection. Its pages are its `children`, in declaration order. `wizard: true` selects the defaults (a linear wizard: `next` blocks on an invalid page and forward `gotoStep` jumps are refused); pass a `WizardConfig` object to opt into per-wizard behavior:
+
+Under `GetMetadataType`, a wizard excludes `restriction`/`validation`, the same as a group (see [Shape narrowing](#shape-narrowing)). A co-declared `choice` or `maxOccurs > 1` still type-checks; the engine ignores it at runtime with the one-time warning described below, rather than rejecting it at compile time.
 
 ```ts
 interface WizardConfig {

@@ -17,6 +17,12 @@ export interface MetadataConfiguration {
   extendedSettingsProperties: object
   /** Maps each field type name to the value type it holds (e.g. `text: string`). */
   valueTypes: Record<string, any>
+  /**
+   * Extra properties declared for one specific field type name, via
+   * `defineMetadata().withFieldProps()`. Empty when `withFieldProps()` was never
+   * called, in which case every type falls back to `extendedProperties` only.
+   */
+  typeProperties: object
 }
 
 /**

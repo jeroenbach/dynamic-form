@@ -2,6 +2,7 @@
 import type { MaybeRefOrGetter } from 'vue';
 import type { GridColumnCount, Responsive } from '@/metadata';
 import type { ReadonlyDisplayValue } from '@/readonlyDisplay';
+import { useTemplateRef } from 'vue';
 import ErrorMessage from '@/ErrorMessage.vue';
 import { gridItemClasses } from '@/gridClasses';
 import OptionalRequiredTag from '@/OptionalRequiredTag.vue';
@@ -25,16 +26,20 @@ export interface Props {
   readonlyValue?: ReadonlyDisplayValue
 }
 
-export interface Emits {
-  (e: 'click'): void
-}
-
 defineProps<Props>();
-const emits = defineEmits<Emits>();
+
+const root = useTemplateRef<HTMLElement>('root');
+
+// The switch is not a native input, so the browser does not pass a label click on to it.
+// Only the built-in switch is matched: a native checkbox in the slot already reacts to its label.
+function toggleSwitch() {
+  root.value?.querySelector<HTMLElement>('.sft-switch')?.click();
+}
 </script>
 
 <template>
   <div
+    ref="root"
     :data-testid="dataTestid"
     class="sft-switch-field"
     :class="[{ 'is-disabled': disabled, 'is-invalid': !!errorMessage }, gridItemClasses(colSpan, colStart)]"
@@ -46,7 +51,7 @@ const emits = defineEmits<Emits>();
         </p>
       </span>
       <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions, vuejs-accessibility/click-events-have-key-events -- the slotted control (e.g. ToggleSwitch) is not a native labelable element, so this label's own click is the only way to relay "label was activated" to it; the slotted control still has its own keyboard handling. -->
-      <label v-else :for="inputId" @click="emits('click')">
+      <label v-else :for="inputId" @click="toggleSwitch">
         <p class="sft-switch-field-label">
           {{ label }}
           <OptionalRequiredTag :required :showRequiredOrOptional :optionalText />
