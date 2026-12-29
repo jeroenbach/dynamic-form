@@ -66,13 +66,14 @@ describe('component StarterFormTemplate - HTML5 text-mode types keep validating 
     expect(wrapper.find('.sft-error').exists()).toBe(true);
   });
 
-  it('enforces nothing on submit from number.min/max alone, with no matching restriction', async () => {
+  it('enforces nothing on submit from min/max alone, with no matching restriction', async () => {
     const { wrapper, validate } = await mountInForm({
       metadata: {
         name: 'age',
         type: 'number',
         fieldOptions: { label: 'Age' },
-        number: { min: 0, max: 50 },
+        min: 0,
+        max: 50,
       },
     });
 

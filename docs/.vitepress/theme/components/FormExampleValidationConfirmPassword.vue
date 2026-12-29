@@ -17,13 +17,13 @@ const metadata: Metadata[] = [
   {
     name: 'password',
     type: 'password',
-    password: { showStrengthBar: false },
+    showStrengthBar: false,
     fieldOptions: { label: 'Password' },
   },
   {
     name: 'confirmPassword',
     type: 'password',
-    password: { showStrengthBar: false },
+    showStrengthBar: false,
     fieldOptions: { label: 'Confirm password' },
     description: 'Re-validated automatically whenever the password field changes.',
     validation: (value: unknown) => {

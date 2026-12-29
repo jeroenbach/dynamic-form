@@ -63,7 +63,6 @@ describe('component DynamicFormItem - unmount', () => {
       let updatedValue: any = {};
       const buildMetadata = (withLastName: boolean): Metadata[] => [{
         name: 'person',
-        type: 'text',
         computeOnChildValueChange: true,
         computedProps: [(_f, v) => {
           updatedValue = structuredClone(toRaw(v.value));

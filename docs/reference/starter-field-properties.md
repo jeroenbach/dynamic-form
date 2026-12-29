@@ -1,8 +1,8 @@
 # Starter Field Properties
 
-The properties the starter catalogue adds to every metadata node, on top of the core [FieldMetadata](/reference/field-metadata) properties (`name`, `type`, `minOccurs`, `restriction`, `children`, `choice`, and so on). They are typed by `StarterFieldProperties`.
+The properties the starter catalogue adds to every metadata node, on top of the core [FieldMetadata](/reference/field-metadata) properties (`name`, `type`, `minOccurs`, `restriction`, `children`, `choice`, and so on). The properties shared across every field type are typed by `StarterFieldProperties`; the properties scoped to one field type (below, under [Per-type properties](#per-type-properties)) are typed by `StarterTypeProperties` and declared through [`defineMetadata().withFieldProps()`](/reference/define-metadata#per-type-extended-properties-withfieldprops).
 
-Properties shared by many field types live at the root of the node. Everything that belongs to one feature is grouped under a single property (`array`, `choicePicker`, `password`, `checkbox`, `number`, `date`, `file`, `wizardSummary`). These carry your content and per-field configuration; the template's own texts (buttons, empty states, aria labels) come from the active [language pack](/guide/starter-template#translating-the-chrome-language-packs) instead.
+Properties shared by many field types live at the root of the node. A property scoped to one field type (`showStrengthBar`, `falseAsUndefined`, `min`/`max`/`step`, `accept`) also lives at the root of the node, but only type-checks on its own field type: writing it on any other type is a compile error. A setting that groups a genuinely multi-part feature stays nested under a single property instead (`array`, `choicePicker`, `date`, `wizardSummary`). These carry your content and per-field configuration; the template's own texts (buttons, empty states, aria labels) come from the active [language pack](/guide/starter-template#translating-the-chrome-language-packs) instead.
 
 ## Root properties
 
@@ -125,7 +125,37 @@ Each value maps to a prefixed utility class in the shipped stylesheet (`sft-cols
 
 The two tier widths are fixed in the stylesheet; see [Breakpoint widths](/reference/starter-settings-theming#breakpoint-widths) for the override that changes them.
 
+## Per-type properties
+
+Each of these type-checks only on its own field type; writing it on any other type is a compile error. They sit flat on the field (not nested under a bag): `showStrengthBar` directly on a `password` field, not `password: { showStrengthBar: true }`.
+
+### `showStrengthBar`
+
+Type: `boolean` — only on `password`
+
+Shows a strength bar under the input that rates the typed password.
+
+### `falseAsUndefined`
+
+Type: `boolean` — only on `checkbox`
+
+Store `undefined` instead of `false` when the toggle is off.
+
+### `min` / `max` / `step`
+
+Type: `number` — only on `number`
+
+Native spinner and stepping hints, forwarded as plain `min`/`max`/`step` attributes. Affordance only: they enforce nothing on submit, so pair them with a matching `restriction` (`minInclusive`/`maxInclusive`) for real validation.
+
+### `accept`
+
+Type: `string` — only on `file`
+
+Native accept filter forwarded to the input, e.g. `".pdf,.doc,.docx"`.
+
 ## Grouped properties
+
+Each of these groups a genuinely multi-part setting, so it stays nested rather than flattening onto the field.
 
 ### `array`
 
@@ -149,33 +179,9 @@ The branch picker of an explicit choice: the click-to-select cards, or the per-b
 | `show`        | Renders the picker; without it an explicit choice shows no selection UI of its own                                                                               |                            |
 | `description` | On a branch: overrides that branch's own picker-card description, e.g. a short pitch on the card versus the fuller explanation shown once the branch is selected | the branch's `description` |
 
-### `password`
-
-Extras of a `password` field.
-
-| Key               | Purpose                              |
-| ----------------- | ------------------------------------ |
-| `showStrengthBar` | Shows a strength bar under the input |
-
-### `checkbox`
-
-| Key                | Purpose                                                     |
-| ------------------ | ----------------------------------------------------------- |
-| `falseAsUndefined` | Store `undefined` instead of `false` when the toggle is off |
-
-### `number`
-
-Native spinner and stepping hints of a `number` field, forwarded as plain `min`/`max`/`step` attributes. Affordance only: they enforce nothing on submit, so pair them with a matching `restriction` (`minInclusive`/`maxInclusive`) for real validation.
-
-| Key    | Purpose                 |
-| ------ | ----------------------- |
-| `min`  | Native `min` attribute  |
-| `max`  | Native `max` attribute  |
-| `step` | Native `step` attribute |
-
 ### `date`
 
-Native bound hints of a `date` field, forwarded as plain `min`/`max` attributes (`YYYY-MM-DD`, matching the native control's own value format). Affordance only, like `number`'s bounds: they enforce nothing on submit, and a violation surfaces through the browser's own validity message, not a pack-translated one.
+Native bound hints of a `date` field, forwarded as plain `min`/`max` attributes (`YYYY-MM-DD`, matching the native control's own value format). Affordance only, like a `number` field's own `min`/`max`/`step`: they enforce nothing on submit, and a violation surfaces through the browser's own validity message, not a pack-translated one.
 
 | Key   | Purpose                |
 | ----- | ---------------------- |
@@ -183,14 +189,6 @@ Native bound hints of a `date` field, forwarded as plain `min`/`max` attributes 
 | `max` | Native `max` attribute |
 
 `xsd_minInclusive`/`xsd_maxInclusive` do not compose with a `date` field (the engine coerces the value with `Number()`, which is always `NaN` for a date string); use `date?.min`/`max` for a real bound instead. See [Locale-aware date display](/guide/starter-template#locale-aware-date-display) for the full explanation and the exported `formatLocaleDate` read-only display util.
-
-### `file`
-
-Extras of a `file` field.
-
-| Key      | Purpose                                                               |
-| -------- | --------------------------------------------------------------------- |
-| `accept` | Native accept filter forwarded to the input, e.g. `".pdf,.doc,.docx"` |
 
 ### `wizardSummary`
 

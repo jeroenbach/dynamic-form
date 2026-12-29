@@ -52,27 +52,31 @@ export interface GoldenFieldProperties {
     show?: boolean
     description?: string
   }
-  password?: {
-    showStrengthBar?: boolean
-  }
-  checkbox?: {
-    falseAsUndefined?: boolean
-  }
-  number?: {
-    min?: number
-    max?: number
-    step?: number
-  }
   date?: {
     min?: string
     max?: string
   }
-  file?: {
-    accept?: string
-  }
   wizardSummary?: {
     groups?: { title: string, rows: [label: string, value: string][], editButtonText?: string, dataTestid?: string }[]
     confirmation?: string
+  }
+}
+
+/** Independently written per-type properties of the built-in catalogue. */
+export interface GoldenTypeProperties {
+  password: {
+    showStrengthBar?: boolean
+  }
+  checkbox: {
+    falseAsUndefined?: boolean
+  }
+  number: {
+    min?: number
+    max?: number
+    step?: number
+  }
+  file: {
+    accept?: string
   }
 }
 

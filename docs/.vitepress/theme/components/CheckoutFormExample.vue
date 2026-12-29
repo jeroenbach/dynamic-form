@@ -466,8 +466,10 @@ const metadata: Metadata[] = [
             name: 'splitPaymentCoverage',
             type: 'splitPaymentCoverage',
             minOccurs: 0,
-            validation: () => splitPaymentCoverageValidation(),
+            // A display-only leaf is read-only as static metadata; computedProps is the channel
+            // that sets its validation here.
             computedProps: [(thisField) => {
+              thisField.validation = () => splitPaymentCoverageValidation();
               // Reads every nested value here, not just the top-level key, so this recomputes
               // whenever any occurrence is added or removed, or any amount or order changes
               // anywhere below, which is exactly when the coverage check needs to re-run.

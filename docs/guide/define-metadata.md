@@ -94,6 +94,35 @@ const fields: Metadata[] = [
 ];
 ```
 
+## Per-Type Properties: Write `type` First
+
+An extended property from the second generic parameter is offered on every field. Sometimes a property only makes sense for one specific type (a password field's strength indicator, a file field's accepted extensions). Opt that type into its own properties by chaining `.withFieldProps()` on `defineMetadata()`:
+
+```ts
+const metadata = defineMetadata<
+  { text: string, password: string },
+  { label?: string }
+>().withFieldProps<{
+  password: { showStrengthBar?: boolean }
+}>();
+```
+
+A `password` field now offers `showStrengthBar`; a `text` field never sees it, and setting it there is a compile error. A type you leave out of the map keeps getting the shared properties from the second generic parameter only: opting one type in costs nothing for the rest.
+
+This changes a small habit worth adopting: write `type` before any other property on a field literal. Autocomplete can only narrow to one type's own properties once it knows which type the field is. Writing `type` first gets you the right completions immediately; writing other properties first shows the union of everything every type could possibly offer, which only narrows down once `type` lands:
+
+```ts
+const fields: Metadata[] = [
+  {
+    type: 'password', // write this first
+    name: 'pwd',
+    showStrengthBar: true, // offered because `type` is already set above
+  },
+];
+```
+
+See the [`withFieldProps` reference](/reference/define-metadata#per-type-extended-properties-withfieldprops) for the full signature, including the rule that catches a typo'd or stale type name as a compile error.
+
 ## The `default` Type
 
 Any field type that has no dedicated slot in your template falls back to the `#default` slot automatically. This means you don't need a slot for every type — unknown types are caught by `#default` and rendered there. Because `default` is used internally as this fallback, it is reserved: never declare it (or any `default-*` name) in your type map. The full list of reserved names and the naming pitfalls to avoid are in [Built-in Type](/reference/define-metadata#built-in-type) in the reference.

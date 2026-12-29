@@ -1,3 +1,5 @@
+import type { Metadata } from '@/examples/TestFormTemplate.vue';
+import type { ComputedPropsFieldOf } from '@/types/FieldMetadata';
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { nextTick, ref } from 'vue';
@@ -100,7 +102,6 @@ describe('component DynamicFormItem - analytics', () => {
           props: {
             metadata: [{
               name: 'person',
-              type: 'text',
               children: [{
                 name: 'text',
                 type: 'text',
@@ -153,7 +154,6 @@ describe('component DynamicFormItem - analytics', () => {
           props: {
             metadata: [{
               name: 'person',
-              type: 'text',
               children: [
                 { name: 'firstName', type: 'text' },
                 { name: 'lastName', type: 'text' },
@@ -477,7 +477,6 @@ describe('component DynamicFormItem - analytics', () => {
         props: {
           metadata: [{
             name: 'person',
-            type: 'text',
             fieldOptions: { label: 'Person' },
             computeOnChildValueChange: true,
             computedProps: [],
@@ -515,7 +514,6 @@ describe('component DynamicFormItem - analytics', () => {
         props: {
           metadata: [{
             name: 'person',
-            type: 'text',
             fieldOptions: { label: 'Person' },
             computedProps: [],
             children: [{ name: 'firstName', type: 'text' }],
@@ -584,7 +582,6 @@ describe('component DynamicFormItem - analytics', () => {
         props: {
           metadata: [{
             name: 'person',
-            type: 'text',
             children: [{
               name: 'text',
               type: 'text',
@@ -772,7 +769,6 @@ describe('component DynamicFormItem - analytics', () => {
         props: {
           metadata: [{
             name: 'person',
-            type: 'text',
             children: [{ name: 'firstName', type: 'text' }],
           }],
         },
@@ -813,7 +809,6 @@ describe('component DynamicFormItem - analytics', () => {
         props: {
           metadata: [{
             name: 'person',
-            type: 'text',
             children: [{
               name: 'firstName',
               type: 'text',
@@ -978,7 +973,7 @@ describe('component DynamicFormItem - analytics', () => {
           metadata: [{
             name: 'outer',
             type: 'heading',
-            computedProps: [(field) => {
+            computedProps: [(field: ComputedPropsFieldOf<Metadata>) => {
               field.skipValidation = shouldSkip.value;
             }],
             children: [{

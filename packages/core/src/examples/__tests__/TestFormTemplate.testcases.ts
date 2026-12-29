@@ -1,6 +1,7 @@
 import type { GenericObject } from 'vee-validate';
-import type { PropType } from 'vue';
+import type { PropType, Ref } from 'vue';
 import type { DynamicFormSettings, Metadata } from '@/examples/TestFormTemplate.vue';
+import type { ComputedPropsFieldOf, ReadOnlyFieldOf } from '@/types/FieldMetadata';
 
 import { defineComponent, h, markRaw, ref } from 'vue';
 import TestForm from '@/examples/TestForm.vue';
@@ -333,7 +334,10 @@ export const liveValidityTestCase = createTestCase([
     fullWidth: true,
     minOccurs: 0,
     description: 'The group checks that at least one contact method is filled in. Watch the "Valid" line in the debug state below: it flips the moment the form becomes valid or invalid, with no Submit press needed. That makes it usable for a disabled submit button or a completeness indicator.',
-    validation: atLeastOneContactMethod,
+    // A group's validation is read-only as static metadata; computedProps is the channel that sets it here.
+    computedProps: [(field: ComputedPropsFieldOf<Metadata>) => {
+      field.validation = atLeastOneContactMethod;
+    }],
     children: [
       { name: 'email', minOccurs: 0, fieldOptions: { label: 'Email' } },
       { name: 'phone', minOccurs: 0, fieldOptions: { label: 'Phone' } },
@@ -762,7 +766,7 @@ export const computedPropsTestCase = createTestCase([
     type: 'heading',
     computeOnChildValueChange: true,
     computedProps: [
-      (field, value) => {
+      (field: ComputedPropsFieldOf<Metadata>, value: Ref<unknown>) => {
         const childValues = Object.values((value.value ?? {}) as Record<string, unknown>);
         const filled = childValues.filter(v => v !== undefined && v !== null && v !== '').length;
         field.description = `${filled} of 3 fields filled in`;
@@ -780,7 +784,7 @@ export const computedPropsTestCase = createTestCase([
     type: 'heading',
     description: 'Each child hides itself when its value is "hide"; once every child is hidden the parent heading hides too.',
     computedProps: [
-      (field, _value, childFields) => {
+      (field: ComputedPropsFieldOf<Metadata>, _value: Ref<unknown>, childFields: Ref<ReadOnlyFieldOf<Metadata>[]>) => {
         if (childFields.value.length > 0 && childFields.value.every(c => c.hidden))
           field.hidden = true;
       },

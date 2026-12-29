@@ -47,9 +47,9 @@ describe('component StarterFormTemplate - HTML5 text-mode types', () => {
     expect(unset.wrapper.find('input.sft-input').attributes('autocomplete')).toBeUndefined();
   });
 
-  it('forwards number.min/max/step onto the plain-branch input', async () => {
+  it('forwards min/max/step onto the plain-branch input', async () => {
     const { wrapper } = await mountInForm({
-      metadata: { ...numberMetadata, number: { min: 0, max: 50, step: 5 } },
+      metadata: { ...numberMetadata, min: 0, max: 50, step: 5 },
     });
 
     const input = wrapper.find('input.sft-input');
@@ -58,9 +58,9 @@ describe('component StarterFormTemplate - HTML5 text-mode types', () => {
     expect(input.attributes('step')).toBe('5');
   });
 
-  it('forwards number.min/max/step onto the suffix-row input', async () => {
+  it('forwards min/max/step onto the suffix-row input', async () => {
     const { wrapper } = await mountInForm({
-      metadata: { ...numberMetadata, number: { min: 0, max: 50, step: 5 }, suffix: 'yrs' },
+      metadata: { ...numberMetadata, min: 0, max: 50, step: 5, suffix: 'yrs' },
     });
 
     const input = wrapper.find('.sft-input-suffix-row input.sft-input');

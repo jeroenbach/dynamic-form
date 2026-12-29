@@ -52,11 +52,44 @@ export function defineMetadata<
     default: string
   };
 
+  /**
+   * Declares which extended properties belong to which field type name, once per
+   * type. A field of a declared type then only offers its own entry's properties
+   * (plus the shared `ExtendedFieldProperties`); a field of a different type does
+   * not see them, and setting one on the wrong type is a compile error.
+   *
+   * `P`'s keys are checked against every declared field type name plus `'default'`.
+   * An unknown or stale key (e.g. a type later renamed or removed from
+   * `FieldValueTypes`) is a compile error at the call site, not a silent no-op:
+   * the constraint requires every key of `P` to be one of those names, exactly,
+   * not merely "some of them".
+   *
+   * @example
+   * const config = defineMetadata<{ text: string, password: string }>()
+   *   .withFieldProps<{ password: { showStrengthBar?: boolean } }>();
+   * // a `password` field offers `showStrengthBar`; a `text` field does not
+   */
+  function withFieldProps<
+    P extends Partial<Record<keyof FieldValueTypes | 'default', object>> & { [K in Exclude<keyof P, keyof FieldValueTypes | 'default'>]: never },
+  >() {
+    return {
+      fieldTypes: Object.keys({} as FieldValueTypes) as unknown as readonly FieldTypeMetadata[],
+      extendedProperties: {} as ExtendedFieldProperties,
+      slotProperties: {} as SlotProperties,
+      extendedSettingsProperties: {} as ExtendedSettingsProperties,
+      valueTypes: {} as ValueTypeMap,
+      typeProperties: {} as P,
+    };
+  }
+
   return {
     fieldTypes: Object.keys({} as FieldValueTypes) as unknown as readonly FieldTypeMetadata[],
     extendedProperties: {} as ExtendedFieldProperties,
     slotProperties: {} as SlotProperties,
     extendedSettingsProperties: {} as ExtendedSettingsProperties,
     valueTypes: {} as ValueTypeMap,
+    /** Empty until `withFieldProps()` is chained; see `withFieldProps()` below. */
+    typeProperties: {} as object,
+    withFieldProps,
   };
 }

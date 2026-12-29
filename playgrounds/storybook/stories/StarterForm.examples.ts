@@ -106,7 +106,6 @@ export const choiceAutomaticExample: StarterFormExample = {
   metadata: [
     {
       name: 'payment',
-      type: 'text',
       fieldOptions: { label: 'Payment method' },
       description: 'Fields switch automatically with the selected method.',
       choice: contactBranches,
@@ -235,7 +234,7 @@ export const iconOverrideExample: StarterFormExample = {
       type: 'heading',
       fieldOptions: { label: 'Account' },
       children: [
-        { name: 'password', type: 'password', fieldOptions: { label: 'Password' }, password: { showStrengthBar: true } },
+        { name: 'password', type: 'password', fieldOptions: { label: 'Password' }, showStrengthBar: true },
       ],
     },
     {
@@ -314,7 +313,7 @@ export const textModesExample: StarterFormExample = {
       type: 'heading',
       fieldOptions: { label: 'Contact details' },
       children: [
-        { name: 'age', type: 'number', fieldOptions: { label: 'Age' }, number: { min: 0, max: 120, step: 1 } },
+        { name: 'age', type: 'number', fieldOptions: { label: 'Age' }, min: 0, max: 120, step: 1 },
         { name: 'email', type: 'email', fieldOptions: { label: 'Email' }, restriction: { pattern: '^[^@]+@[^@]+\\.[^@]+$' } },
         { name: 'phone', type: 'tel', fieldOptions: { label: 'Phone' }, minOccurs: 0 },
         { name: 'website', type: 'url', fieldOptions: { label: 'Website' }, minOccurs: 0 },
@@ -420,7 +419,7 @@ export const fileExample: StarterFormExample = {
       type: 'heading',
       fieldOptions: { label: 'Application' },
       children: [
-        { name: 'resume', type: 'file', fieldOptions: { label: 'Resume' }, description: 'PDF or Word document, up to 5 MB.', file: { accept: '.pdf,.doc,.docx' } },
+        { name: 'resume', type: 'file', fieldOptions: { label: 'Resume' }, description: 'PDF or Word document, up to 5 MB.', accept: '.pdf,.doc,.docx' },
         { name: 'portfolio', type: 'file', fieldOptions: { label: 'Portfolio' }, description: 'Optional, any file type.', minOccurs: 0 },
         { name: 'referenceLetter', type: 'file', fieldOptions: { label: 'Reference letter' }, disabled: true, minOccurs: 0 },
       ],
@@ -504,7 +503,7 @@ const localizationMetadata: StarterMetadata[] = [
         name: 'password',
         type: 'password',
         fieldOptions: { label: 'Wachtwoord' },
-        password: { showStrengthBar: true },
+        showStrengthBar: true,
       },
     ],
   },

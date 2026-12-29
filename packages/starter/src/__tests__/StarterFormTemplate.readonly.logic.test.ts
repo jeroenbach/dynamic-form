@@ -252,7 +252,7 @@ describe('component StarterFormTemplate - readonly chrome', () => {
 
   it('hides placeholder and suffix, which are editing-only hints', async () => {
     const { wrapper } = await mountInForm({
-      metadata: { ...numberMetadata, readonly: true, number: { ...numberMetadata, suffix: undefined }, suffix: 'min' },
+      metadata: { ...numberMetadata, readonly: true, suffix: 'min' },
       initialValues: { age: '5' },
     });
 

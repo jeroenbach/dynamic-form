@@ -143,7 +143,6 @@ describe('component DynamicFormItem - logic', () => {
           metadata: [{
             name: 'group',
             path: '',
-            type: 'text',
             children: [
               { name: 'firstName', type: 'text' },
               { name: 'lastName', type: 'text' },
@@ -249,7 +248,6 @@ describe('component DynamicFormItem - logic', () => {
           props: {
             metadata: [{
               name: 'parent',
-              type: 'text',
               computedProps: [(_f, _v, childFields) => {
                 capturedPaths = childFields.value.map(c => c.path as string).filter(Boolean);
               }],
@@ -274,7 +272,6 @@ describe('component DynamicFormItem - logic', () => {
           props: {
             metadata: [{
               name: 'parent',
-              type: 'text',
               computedProps: [(_f, _v, childFields) => {
                 updateCount++;
                 disabledChildCount = childFields.value.filter(c => c.disabled).length;
@@ -309,7 +306,6 @@ describe('component DynamicFormItem - logic', () => {
           props: {
             metadata: [{
               name: 'parent',
-              type: 'text',
               computedProps: [(_f, _v, childFields) => {
                 updateCount++;
                 childFields.value.forEach(() => {}); // subscribe to childFields reactivity
@@ -345,7 +341,6 @@ describe('component DynamicFormItem - logic', () => {
           props: {
             metadata: [{
               name: 'parent',
-              type: 'text',
               computedProps: [(thisField, _v, childFields) => {
                 if (childFields.value.length > 0 && childFields.value.every(c => c.hidden))
                   thisField.hidden = true;
@@ -434,7 +429,6 @@ describe('component DynamicFormItem - logic', () => {
         props: {
           metadata: [{
             name: 'person',
-            type: 'text',
             fieldOptions: { label: 'Person' },
             computeOnChildValueChange: true,
             computedProps: [(_f, v) => {
@@ -489,7 +483,6 @@ describe('component DynamicFormItem - logic', () => {
         props: {
           metadata: [{
             name: 'person',
-            type: 'text',
             fieldOptions: { label: 'Person' },
             computedProps: [(_f, v) => {
               updateCount++;

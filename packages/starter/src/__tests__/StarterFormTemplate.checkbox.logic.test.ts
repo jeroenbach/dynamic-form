@@ -38,9 +38,38 @@ describe('component StarterFormTemplate - checkbox via the checkbox/checkbox-inp
     expect(values().subscribe).toBe(false);
   });
 
-  it('turning off reports undefined instead of false when checkbox.falseAsUndefined is set', async () => {
+  it('clicking the label toggles the switch on and off', async () => {
+    const { wrapper, values } = await mountInForm({ metadata: checkboxMetadata });
+
+    await wrapper.find('.sft-switch-field label').trigger('click');
+    expect(values().subscribe).toBe(true);
+
+    await wrapper.find('.sft-switch-field label').trigger('click');
+    expect(values().subscribe).toBe(false);
+  });
+
+  it('clicking the label of a disabled switch leaves the value untouched', async () => {
+    const { wrapper, values } = await mountInForm({ metadata: { ...checkboxMetadata, disabled: true } });
+
+    await wrapper.find('.sft-switch-field label').trigger('click');
+
+    expect(values().subscribe).toBeUndefined();
+  });
+
+  it('clicking the label reports undefined instead of false when falseAsUndefined is set', async () => {
     const { wrapper, values } = await mountInForm({
-      metadata: { ...checkboxMetadata, checkbox: { falseAsUndefined: true } },
+      metadata: { ...checkboxMetadata, falseAsUndefined: true },
+      initialValues: { subscribe: true },
+    });
+
+    await wrapper.find('.sft-switch-field label').trigger('click');
+
+    expect(values().subscribe).toBeUndefined();
+  });
+
+  it('turning off reports undefined instead of false when falseAsUndefined is set', async () => {
+    const { wrapper, values } = await mountInForm({
+      metadata: { ...checkboxMetadata, falseAsUndefined: true },
       initialValues: { subscribe: true },
     });
 
